@@ -1,0 +1,7 @@
+{
+  "name": "AnxiShield - AI Panic Prevention",
+  "description": "A high-end, AI-powered anxiety prediction and prevention platform featuring 14-day free trials and advanced biometric monitoring.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
