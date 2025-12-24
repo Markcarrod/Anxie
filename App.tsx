@@ -1,21 +1,27 @@
 
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import { 
   Shield, 
   PlayCircle, 
   Lock, 
+  CreditCard, 
   Star, 
   Bell, 
   Activity, 
+  Brain, 
+  FileText, 
   Check, 
   X as CloseIcon, 
+  ChevronDown, 
   Smartphone,
   PhoneCall,
   AlertCircle,
+  Heart,
   Calendar,
   Twitter,
   Instagram,
+  ArrowRight,
   Zap,
   Clock,
   ChevronLeft,
@@ -27,14 +33,6 @@ import {
 
 // --- Types ---
 type PageView = 'landing' | 'forecast' | 'rescue' | 'pricing' | 'science' | 'privacy-model' | 'user-stories' | 'crisis' | 'mission' | 'blog' | 'security' | 'contact' | 'privacy' | 'terms';
-
-// --- Routing Helper ---
-const getPathView = (): PageView => {
-  const path = window.location.pathname.replace(/^\/|\/$/g, '');
-  const validViews: PageView[] = ['landing', 'forecast', 'rescue', 'pricing', 'science', 'privacy-model', 'user-stories', 'crisis', 'mission', 'blog', 'security', 'contact', 'privacy', 'terms'];
-  if (!path || !validViews.includes(path as PageView)) return 'landing';
-  return (path as PageView);
-};
 
 // --- Utility Components ---
 
@@ -107,28 +105,16 @@ const DownloadModal = ({ isOpen, onClose }: { isOpen: boolean, onClose: () => vo
           className="absolute inset-0 bg-slate-950/90 backdrop-blur-md" 
         />
         <motion.div 
-          initial={{ opacity: 0, scale: 0.7, y: 80 }}
-          animate={{ 
-            opacity: 1, 
-            scale: 1, 
-            y: 0,
-            transition: {
-              type: "spring",
-              damping: 18,
-              stiffness: 220,
-              mass: 0.8
-            }
+          initial={{ opacity: 0, scale: 0.5, y: 100 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.8, y: 50 }}
+          transition={{ 
+            type: "spring", 
+            damping: 20, 
+            stiffness: 300,
+            mass: 0.8
           }}
-          exit={{ 
-            opacity: 0, 
-            scale: 0.9, 
-            y: 20,
-            transition: {
-              duration: 0.2,
-              ease: "easeIn"
-            }
-          }}
-          className="relative glass rounded-[2.5rem] w-full max-w-lg p-10 border border-white/10 text-center shadow-2xl"
+          className="relative glass rounded-[2.5rem] w-full max-w-lg p-10 border border-white/10 text-center"
         >
           <button onClick={onClose} className="absolute top-6 right-6 p-2 hover:bg-white/5 rounded-full transition-colors">
             <CloseIcon className="w-6 h-6 text-slate-400" />
@@ -139,7 +125,7 @@ const DownloadModal = ({ isOpen, onClose }: { isOpen: boolean, onClose: () => vo
           </div>
           
           <h2 className="text-4xl font-black text-white mb-4 tracking-tighter">Start Your 14-Day Free Trial</h2>
-          <p className="text-slate-400 text-lg mb-10 font-medium leading-snug">Download the AnxiShield app to unlock predictive analytics and biometric alerts.</p>
+          <p className="text-slate-400 text-lg mb-10 font-medium">Download the AnxiShield app to unlock predictive analytics and biometric alerts.</p>
           
           <div className="flex flex-col gap-6 items-center">
             <a href="#" className="block hover:scale-105 transition-transform active:scale-95">
@@ -159,7 +145,7 @@ const DownloadModal = ({ isOpen, onClose }: { isOpen: boolean, onClose: () => vo
             </a>
           </div>
           
-          <p className="mt-10 text-slate-500 text-[10px] font-black uppercase tracking-[0.2em]">Secure & Encrypted • HIPAA Compliant</p>
+          <p className="mt-10 text-slate-500 text-xs font-bold uppercase tracking-widest">Secure & Encrypted • Patient Data Protected</p>
         </motion.div>
       </div>
     )}
@@ -338,26 +324,19 @@ const SubPageWrapper = ({ title, children, onBack, onStartTrial }: { title: stri
 // --- App Component ---
 
 const App: React.FC = () => {
-  const [view, setView] = useState<PageView>(getPathView());
+  const [view, setView] = useState<PageView>('landing');
   const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false);
   const openTrial = () => setIsDownloadModalOpen(true);
   
-  // Handle sync with URL changes (back/forward)
   useEffect(() => {
-    const handlePopState = () => {
-      setView(getPathView());
-    };
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
+    window.scrollTo(0, 0);
+  }, [view]);
 
+  // Handle Emergency / Crisis
   const [showCrisisBanner, setShowCrisisBanner] = useState(true);
 
   const navigate = (v: PageView) => {
-    const path = v === 'landing' ? '/' : `/${v}`;
-    window.history.pushState({}, '', path);
     setView(v);
-    window.scrollTo(0, 0);
   };
 
   const renderContent = () => {
@@ -729,7 +708,7 @@ const App: React.FC = () => {
             <h1 className="text-xl font-black tracking-tighter text-white">AnxiShield</h1>
           </div>
           
-          <nav className="hidden lg:flex items-center gap-6">
+          <nav className="hidden md:flex items-center gap-8">
             <button onClick={() => navigate('landing')} className={`text-sm font-semibold transition-colors ${view === 'landing' ? 'text-cyan-400' : 'text-slate-400 hover:text-cyan-400'}`}>Home</button>
             <button onClick={() => navigate('forecast')} className={`text-sm font-semibold transition-colors ${view === 'forecast' ? 'text-cyan-400' : 'text-slate-400 hover:text-cyan-400'}`}>Forecast</button>
             <button onClick={() => navigate('rescue')} className={`text-sm font-semibold transition-colors ${view === 'rescue' ? 'text-cyan-400' : 'text-slate-400 hover:text-cyan-400'}`}>Rescue</button>
@@ -745,15 +724,7 @@ const App: React.FC = () => {
 
       <main>
         <AnimatePresence mode="wait">
-          <motion.div
-            key={view}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-          >
-            {renderContent()}
-          </motion.div>
+          {renderContent()}
         </AnimatePresence>
       </main>
 
